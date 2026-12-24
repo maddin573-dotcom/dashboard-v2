@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cetak Laporan Dana - Gedung Dakwah Baitul Alaa</title>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: #eef2f0;
+      color: #111827;
+      font-size: 12px;
+    }
+    .toolbar {
+      max-width: 920px;
+      margin: 0 auto 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 14px;
+    }
+    .status { font-size: 12px; font-weight: 600; color: #065f46; }
+    .btn {
+      border: 0;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-print { background: #047857; color: #ffffff; }
+    .btn-reload { background: #e2e8f0; color: #0f172a; }
+
+    .sheet {
+      max-width: 920px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 24px 28px;
+      border: 1px solid #cbd5e1;
+    }
+    .kop {
+      text-align: center;
+      border-bottom: 2px solid #111827;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .kop h1 { margin: 0; font-size: 17px; letter-spacing: 0.4px; }
+    .kop p { margin: 4px 0 0; font-size: 11px; color: #374151; }
+
+    h2 {
+      font-size: 13px;
+      margin: 16px 0 6px;
+      padding-bottom: 3px;
+      border-bottom: 1px solid #9ca3af;
+      text-transform: uppercase;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 10px;
+      font-size: 11px;
+    }
+    th, td {
+      border: 1px solid #6b7280;
+      padding: 5px 7px;
+      vertical-align: top;
+    }
+    th { background: #f3f4f6; text-align: left; }
+    .num { text-align: right; white-space: nowrap; }
+    .total-row td { font-weight: 700; background: #f9fafb; }
+
+    .ttd {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 26px;
+      text-align: center;
+      font-size: 11px;
+    }
+    .ttd .space { height: 56px; }
+
+    /* HANYA CETAK LAPORAN */
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      body { background: #ffffff; padding: 0; }
+      .toolbar, .no-print { display: none !important; }
+      .sheet { max-width: none; border: 0; padding: 0; margin: 0; }
+      table, tr, .ttd { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar no-print">
+    <div class="status" id="statusText">Memuat data laporan...</div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-reload" onclick="loadReport()">Muat Ulang</button>
+      <button class="btn btn-print" onclick="window.print()">Cetak Laporan</button>
+    </div>
+  </div>
+
+  <div class="sheet">
+    <div class="kop">
+      <h1>LAPORAN DANA PEMBANGUNAN GEDUNG DAKWAH BAITUL ALAA</h1>
+      <p>DK Tegalmulyo RT 001 RW 005 Kel. Polanharjo, Klaten | BRI: 6744-01-027833-53-3 | BSI: 7199 4875 79</p>
+      <p id="metaTanggal">Tanggal Cetak: -</p>
+    </div>
+
+    <h2>1. Ringkasan Keuangan</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:34%;">Indikator</th>
+          <th class="num" style="width:24%;">Nilai (Rp)</th>
+          <th>Keterangan</th>
+        </tr>
+      </thead>
+      <tbody id="tbodyRingkasan"></tbody>
+    </table>
+
+    <h2>2. Posisi Saldo per Rekening / Kanal</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Rekening / Kanal</th>
+          <th class="num">Donasi Masuk</th>
+          <th class="num">Mutasi Setoran</th>
+          <th class="num">Pengeluaran</th>
+          <th class="num">Saldo Akhir</th>
+        </tr>
+      </thead>
+      <tbody id="tbodyKanal"></tbody>
+    </table>
+
+    <h2>3. Penerimaan Dana</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:40px;">No</th>
+          <th style="width:85px;">Tanggal</th>
+          <th>Nama Donatur / Sumber</th>
+          <th>Kategori</th>
+          <th>Kanal</th>
+          <th>Keterangan</th>
+          <th class="num">Jumlah (Rp)</th>
+        </tr>
+      </thead>
+      <tbody id="tbodyPenerimaan"></tbody>
+    </table>
+
+    <h2>4. Setoran Tunai ke Bank</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:40px;">No</th>
+          <th style="width:85px;">Tanggal</th>
+          <th>Dari</th>
+          <th>Tujuan Rekening</th>
+          <th>Keterangan</th>
+          <th>No. Ref</th>
+          <th class="num">Jumlah (Rp)</th>
+        </tr>
+      </thead>
+      <tbody id="tbodySetoran"></tbody>
+    </table>
+
+    <h2>5. Pengeluaran Dana</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:40px;">No</th>
+          <th style="width:85px;">Tanggal</th>
+          <th>Kategori</th>
+          <th>Sumber</th>
+          <th>Uraian Pekerjaan / Material</th>
+          <th>Volume</th>
+          <th class="num">Harga Satuan</th>
+          <th class="num">Total (Rp)</th>
+        </tr>
+      </thead>
+      <tbody id="tbodyPengeluaran"></tbody>
+    </table>
+
+    <div class="ttd">
+      <div>
+        <div>Mengetahui, Ketua Panitia</div>
+        <div class="space"></div>
+        <div>( ______________________ )</div>
+      </div>
+      <div>
+        <div>Bendahara</div>
+        <div class="space"></div>
+        <div>( ______________________ )</div>
+      </div>
+      <div>
+        <div>Sekretaris</div>
+        <div class="space"></div>
+        <div>( ______________________ )</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CSV_PENERIMAAN  = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTftRfx2ZniTSNLRDrndeBpylBBZbagomMa0-re5qiWmcyaLgl1m4uis0TjwhE3sxPWIvVrFX14Z-8B/pub?gid=1&single=true&output=csv';
+    const CSV_SETORAN     = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTftRfx2ZniTSNLRDrndeBpylBBZbagomMa0-re5qiWmcyaLgl1m4uis0TjwhE3sxPWIvVrFX14Z-8B/pub?gid=2&single=true&output=csv';
+    const CSV_PENGELUARAN = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTftRfx2ZniTSNLRDrndeBpylBBZbagomMa0-re5qiWmcyaLgl1m4uis0TjwhE3sxPWIvVrFX14Z-8B/pub?gid=3&single=true&output=csv';
+    const TARGET_ANGGARAN = 1060000000;
+
+    const FALLBACK_PENERIMAAN = [
+      { tanggal: '2026-10-25', nama: 'Bp. H. Murdoko', kategori: 'Donatur perorangan', kanal: 'Kas Tunai', keterangan: 'Setoran tunai', jumlah: 2000000 },
+      { tanggal: '2026-11-11', nama: 'Bp. H. Heru Susanto', kategori: 'Donatur perorangan', kanal: 'Kas Tunai', keterangan: 'Setoran tunai via Bp. Zainal Abidin', jumlah: 2000000 },
+      { tanggal: '2026-11-12', nama: 'Bp. Qomarudin', kategori: 'Wakaf 1 m2', kanal: 'Kas Tunai', keterangan: 'Setoran tunai via Bp. Suyanto', jumlah: 5000000 },
+      { tanggal: '2026-11-12', nama: 'Ibu Prihati', kategori: 'Wakaf 1 m2', kanal: 'Kas Tunai', keterangan: 'Setoran tunai via Bp. Suyanto', jumlah: 5000000 },
+      { tanggal: '2026-11-18', nama: 'Bp. Basyir Mahmud', kategori: 'Donatur perorangan', kanal: 'Kas Tunai', keterangan: 'Setoran tunai via Bp. Zainal Abidin', jumlah: 300000 }
+    ];
+    const FALLBACK_SETORAN = [
+      { tanggal: '2026-12-08', dari: 'Kas Tunai', tujuan: 'BRI (6744-01-027833-53-3)', keterangan: 'Setoran awal pembukaan rekening BRI Unit Polanharjo', ref: 'CSD 6744051', jumlah: 10000000 }
+    ];
+    const FALLBACK_PENGELUARAN = [];
+
+    const rp = (n) => 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&','<':'<','>':'>','"':'"',"'":''' }[m]));
+
+    function parseNominal(val) {
+      if (typeof val === 'number') return val;
+      if (!val) return 0;
+      const cleaned = String(val).replace(/[^0-9,-]/g, '').replace(/\./g, '').replace(',', '.');
+      const num = parseFloat(cleaned);
+      return Number.isNaN(num) ? 0 : num;
+    }
+
+    function detectKanal(text) {
+      const t = String(text || '').toLowerCase();
+      if (t.includes('bri')) return 'BRI';
+      if (t.includes('bsi')) return 'BSI';
+      return 'TUNAI';
+    }
+
+    function fetchCSV(url) {
+      return new Promise((resolve, reject) => {
+        Papa.parse(url + (url.includes('?') ? '&' : '?') + '_t=' + Date.now(), {
+          download: true,
+          header: false,
+          skipEmptyLines: true,
+          complete: (res) => resolve(res.data || []),
+          error: reject
+        });
+      });
+    }
+
+    function extractAfterHeader(rows, keyword) {
+      const idx = rows.findIndex(r => r.some(c => String(c || '').toLowerCase().includes(keyword)));
+      if (idx === -1) return [];
+      return rows.slice(idx + 1).filter(r => r.some(c => String(c || '').trim() !== ''));
+    }
+
+    async function loadReport() {
+      const status = document.getElementById('statusText');
+      status.textContent = 'Menyinkronkan CSV...';
+
+      let penerimaan = [];
+      let setoran = [];
+      let pengeluaran = [];
+
+      try {
+        const [rawP, rawS, rawK] = await Promise.all([
+          fetchCSV(CSV_PENERIMAAN),
+          fetchCSV(CSV_SETORAN),
+          fetchCSV(CSV_PENGELUARAN)
+        ]);
+
+        penerimaan = extractAfterHeader(rawP, 'donatur').map(r => ({
+          tanggal: r[1] || '', nama: r[2] || '', kategori: r[3] || '',
+          kanal: r[4] || '', keterangan: r[5] || '', jumlah: parseNominal(r[6])
+        })).filter(d => d.nama && d.jumlah > 0);
+
+        setoran = extractAfterHeader(rawS, 'tujuan').map(r => ({
+          tanggal: r[1] || '', dari: r[2] || '', tujuan: r[3] || '',
+          keterangan: r[4] || '', ref: r[5] || '', jumlah: parseNominal(r[6])
+        })).filter(d => d.tujuan && d.jumlah > 0);
+
+        pengeluaran = extractAfterHeader(rawK, 'uraian').map(r => ({
+          tanggal: r[1] || '', kategori: r[2] || '', sumber: r[3] || '',
+          uraian: r[4] || '', volume: r[5] || '', harga: parseNominal(r[6]), total: parseNominal(r[7])
+        })).filter(d => d.uraian && d.total > 0);
+
+        if (!penerimaan.length && !setoran.length && !pengeluaran.length) throw new Error('Kosong');
+        status.textContent = 'Sumber: Live Google Sheets';
+      } catch (_) {
+        penerimaan = FALLBACK_PENERIMAAN;
+        setoran = FALLBACK_SETORAN;
+        pengeluaran = FALLBACK_PENGELUARAN;
+        status.textContent = 'Sumber: Data Cadangan (Offline)';
+      }
+
+      renderReport(penerimaan, setoran, pengeluaran);
+    }
+
+    function renderReport(penerimaan, setoran, pengeluaran) {
+      document.getElementById('metaTanggal').textContent = 'Tanggal Cetak: ' + new Date().toLocaleString('id-ID');
+
+      const totalMasuk = penerimaan.reduce((a, b) => a + b.jumlah, 0);
+      const totalSetor = setoran.reduce((a, b) => a + b.jumlah, 0);
+      const totalKeluar = pengeluaran.reduce((a, b) => a + b.total, 0);
+      const saldo = totalMasuk - totalKeluar;
+      const kurang = Math.max(0, TARGET_ANGGARAN - totalMasuk);
+
+      document.getElementById('tbodyRingkasan').innerHTML = `
+        <tr><td>Target Anggaran</td><td class="num">${rp(TARGET_ANGGARAN)}</td><td>212 m² @ Rp 5.000.000/m²</td></tr>
+        <tr><td>Total Penerimaan</td><td class="num">${rp(totalMasuk)}</td><td>${penerimaan.length} transaksi donasi</td></tr>
+        <tr><td>Total Pengeluaran</td><td class="num">${rp(totalKeluar)}</td><td>${pengeluaran.length} item realisasi</td></tr>
+        <tr><td>Total Saldo Kas Saat Ini</td><td class="num">${rp(saldo)}</td><td>Penerimaan dikurangi pengeluaran</td></tr>
+        <tr><td>Kekurangan Dana</td><td class="num">${rp(kurang)}</td><td>Sisa terhadap target anggaran</td></tr>
+      `;
+
+      const kanal = {
+        BRI:   { label: 'BRI (6744-01-027833-53-3)', masuk: 0, mutasi: 0, keluar: 0 },
+        BSI:   { label: 'BSI (7199 4875 79)', masuk: 0, mutasi: 0, keluar: 0 },
+        TUNAI: { label: 'Kas Tunai', masuk: 0, mutasi: 0, keluar: 0 }
+      };
+      penerimaan.forEach(d => { kanal[detectKanal(d.kanal)].masuk += d.jumlah; });
+      setoran.forEach(d => {
+        kanal[detectKanal(d.dari)].mutasi -= d.jumlah;
+        kanal[detectKanal(d.tujuan)].mutasi += d.jumlah;
+      });
+      pengeluaran.forEach(d => { kanal[detectKanal(d.sumber)].keluar += d.total; });
+
+      let kanalRows = '';
+      Object.values(kanal).forEach(k => {
+        const akhir = k.masuk + k.mutasi - k.keluar;
+        kanalRows += `<tr><td>${k.label}</td><td class="num">${rp(k.masuk)}</td><td class="num">${rp(k.mutasi)}</td><td class="num">${rp(k.keluar)}</td><td class="num">${rp(akhir)}</td></tr>`;
+      });
+      kanalRows += `<tr class="total-row"><td>Total</td><td class="num">${rp(totalMasuk)}</td><td class="num">Rp 0</td><td class="num">${rp(totalKeluar)}</td><td class="num">${rp(saldo)}</td></tr>`;
+      document.getElementById('tbodyKanal').innerHTML = kanalRows;
+
+      document.getElementById('tbodyPenerimaan').innerHTML = penerimaan.length
+        ? penerimaan.map((d, i) => `<tr><td>${i+1}</td><td>${esc(d.tanggal)}</td><td>${esc(d.nama)}</td><td>${esc(d.kategori)}</td><td>${esc(d.kanal)}</td><td>${esc(d.keterangan)}</td><td class="num">${rp(d.jumlah)}</td></tr>`).join('') +
+          `<tr class="total-row"><td colspan="6">Total Penerimaan</td><td class="num">${rp(totalMasuk)}</td></tr>`
+        : `<tr><td colspan="7" style="text-align:center;">Tidak ada data</td></tr>`;
+
+      document.getElementById('tbodySetoran').innerHTML = setoran.length
+        ? setoran.map((d, i) => `<tr><td>${i+1}</td><td>${esc(d.tanggal)}</td><td>${esc(d.dari)}</td><td>${esc(d.tujuan)}</td><td>${esc(d.keterangan)}</td><td>${esc(d.ref)}</td><td class="num">${rp(d.jumlah)}</td></tr>`).join('') +
+          `<tr class="total-row"><td colspan="6">Total Setoran</td><td class="num">${rp(totalSetor)}</td></tr>`
+        : `<tr><td colspan="7" style="text-align:center;">Tidak ada data</td></tr>`;
+
+      document.getElementById('tbodyPengeluaran').innerHTML = pengeluaran.length
+        ? pengeluaran.map((d, i) => `<tr><td>${i+1}</td><td>${esc(d.tanggal)}</td><td>${esc(d.kategori)}</td><td>${esc(d.sumber)}</td><td>${esc(d.uraian)}</td><td>${esc(d.volume)}</td><td class="num">${rp(d.harga)}</td><td class="num">${rp(d.total)}</td></tr>`).join('') +
+          `<tr class="total-row"><td colspan="7">Total Pengeluaran</td><td class="num">${rp(totalKeluar)}</td></tr>`
+        : `<tr><td colspan="8" style="text-align:center;">Belum ada realisasi pengeluaran</td></tr>`;
+    }
+
+    loadReport();
+  </script>
+</body>
+</html>
