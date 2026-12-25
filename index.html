@@ -10,55 +10,23 @@
   <style>
     body { font-family: 'Inter', sans-serif; background-color: #f4f7f5; color: #1e293b; }
     .emerald-gradient { background: linear-gradient(135deg, #065f46 0%, #047857 50%, #0f766e 100%); }
-
-    /* Mode Cetak Resmi (di layar maupun saat print) */
-    .report-sheet {
-      max-width: 920px;
-      margin: 0 auto;
-      background: #ffffff;
-      padding: 24px 28px;
-      border: 1px solid #cbd5e1;
-      font-family: Arial, Helvetica, sans-serif;
-      font-size: 12px;
-      color: #111827;
-    }
-    .report-kop {
-      text-align: center;
-      border-bottom: 2px solid #111827;
-      padding-bottom: 10px;
-      margin-bottom: 14px;
-    }
+    .report-sheet { max-width: 920px; margin: 0 auto; background: #ffffff; padding: 24px 28px; border: 1px solid #cbd5e1; font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #111827; }
+    .report-kop { text-align: center; border-bottom: 2px solid #111827; padding-bottom: 10px; margin-bottom: 14px; }
     .report-kop h1 { margin: 0; font-size: 17px; font-weight: 700; }
     .report-kop p { margin: 4px 0 0; font-size: 11px; color: #374151; }
-    .report-h2 {
-      font-size: 12px;
-      font-weight: 700;
-      margin: 16px 0 6px;
-      padding-bottom: 3px;
-      border-bottom: 1px solid #9ca3af;
-      text-transform: uppercase;
-    }
+    .report-h2 { font-size: 12px; font-weight: 700; margin: 16px 0 6px; padding-bottom: 3px; border-bottom: 1px solid #9ca3af; text-transform: uppercase; }
     .report-table { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 11px; }
     .report-table th, .report-table td { border: 1px solid #6b7280; padding: 5px 7px; vertical-align: top; }
     .report-table th { background: #f3f4f6; text-align: left; }
     .report-table .num { text-align: right; white-space: nowrap; }
     .report-table .total-row td { font-weight: 700; background: #f9fafb; }
-    .report-ttd {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-      margin-top: 26px;
-      text-align: center;
-      font-size: 11px;
-    }
+    .report-ttd { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 26px; text-align: center; font-size: 11px; }
     .report-ttd .space { height: 58px; }
     .report-ttd .nama { font-weight: 700; text-decoration: underline; }
-
     @media print {
       @page { size: A4 portrait; margin: 12mm; }
       body { background: #ffffff !important; padding: 0 !important; }
-      .no-print { display: none !important; }
-      #dashboardView { display: none !important; }
+      .no-print, #dashboardView { display: none !important; }
       #reportView { display: block !important; }
       .report-sheet { max-width: none; border: 0; padding: 0; margin: 0; }
       .report-table, tr, .report-ttd { page-break-inside: avoid; }
@@ -66,83 +34,48 @@
   </style>
 </head>
 <body class="antialiased">
-
-  <!-- ==================== VIEW DASHBOARD ==================== -->
   <div id="dashboardView">
     <header class="emerald-gradient text-white shadow-lg">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
-            <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-amber-400/20 text-amber-200 border border-amber-300/30 mb-2">
-              LAPORAN KEUANGAN REAL-TIME
-            </span>
-            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
-              Gedung Dakwah Baitul Alaa
-            </h1>
-            <p class="text-emerald-100 text-sm mt-1">
-              DK Tegalmulyo RT 001 RW 005 Desa Polan, Kec. Polanharjo, Kab. Klaten
-            </p>
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-amber-400/20 text-amber-200 border border-amber-300/30 mb-2">LAPORAN KEUANGAN REAL-TIME</span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Gedung Dakwah Baitul Alaa</h1>
+            <p class="text-emerald-100 text-sm mt-1">DK Tegalmulyo RT 001 RW 005 Desa Polan, Kec. Polanharjo, Kab. Klaten</p>
           </div>
-
           <div class="flex flex-wrap items-center gap-2 no-print">
-            <div class="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/10 text-xs font-medium backdrop-blur-sm">
+            <div class="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/10 text-xs font-medium">
               <span id="syncDot" class="w-2.5 h-2.5 rounded-full bg-amber-300 animate-pulse"></span>
               <span id="syncText">Menyinkronkan data...</span>
             </div>
-            <button type="button" id="btnReloadDash" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold text-xs sm:text-sm transition shadow">
-              Muat Ulang
-            </button>
-            <button type="button" id="btnOpenReport" class="px-4 py-2 rounded-lg bg-white/15 hover:bg-white/25 text-white font-semibold text-xs sm:text-sm transition">
-              Cetak Laporan
-            </button>
+            <button type="button" id="btnReloadDash" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold text-xs sm:text-sm">Muat Ulang</button>
+            <button type="button" id="btnOpenReport" class="px-4 py-2 rounded-lg bg-white/15 hover:bg-white/25 text-white font-semibold text-xs sm:text-sm">Cetak Laporan</button>
           </div>
         </div>
-
         <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl px-4 py-3 flex items-center justify-between">
-            <div>
-              <p class="text-[11px] uppercase tracking-wider text-emerald-200 font-semibold">Rekening BRI</p>
-              <p class="font-bold text-base sm:text-lg tracking-wide">6744-01-027833-53-3</p>
-            </div>
-            <button type="button" onclick="copyText('674401027833533', this)" class="text-xs bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-lg font-medium transition">
-              Salin
-            </button>
+          <div class="bg-white/10 border border-white/15 rounded-xl px-4 py-3 flex items-center justify-between">
+            <div><p class="text-[11px] uppercase tracking-wider text-emerald-200 font-semibold">Rekening BRI</p><p class="font-bold text-base sm:text-lg">6744-01-027833-53-3</p></div>
+            <button type="button" onclick="copyText('674401027833533', this)" class="text-xs bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-lg font-medium">Salin</button>
           </div>
-          <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl px-4 py-3 flex items-center justify-between">
-            <div>
-              <p class="text-[11px] uppercase tracking-wider text-emerald-200 font-semibold">Rekening BSI</p>
-              <p class="font-bold text-base sm:text-lg tracking-wide">7199 4875 79</p>
-            </div>
-            <button type="button" onclick="copyText('7199487579', this)" class="text-xs bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-lg font-medium transition">
-              Salin
-            </button>
+          <div class="bg-white/10 border border-white/15 rounded-xl px-4 py-3 flex items-center justify-between">
+            <div><p class="text-[11px] uppercase tracking-wider text-emerald-200 font-semibold">Rekening BSI</p><p class="font-bold text-base sm:text-lg">7199 4875 79</p></div>
+            <button type="button" onclick="copyText('7199487579', this)" class="text-xs bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-lg font-medium">Salin</button>
           </div>
         </div>
       </div>
     </header>
 
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-      <div id="localNotice" class="hidden bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl px-4 py-3 text-xs sm:text-sm">
-        Halaman dibuka dari file lokal (<strong>file://</strong>). Unggah ke GitHub Pages (<strong>https://</strong>) untuk sinkronisasi live penuh.
-      </div>
-
+      <div id="localNotice" class="hidden bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl px-4 py-3 text-xs sm:text-sm">Halaman dibuka dari file lokal (<strong>file://</strong>).</div>
       <section class="bg-white rounded-2xl p-5 shadow-sm border border-emerald-100">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-3">
           <div>
             <h2 class="text-sm font-semibold text-slate-500 uppercase tracking-wider">Progres Pengumpulan Dana</h2>
-            <p class="text-lg font-bold text-slate-800">
-              Target: <span class="text-emerald-700">Rp 1.060.000.000</span>
-              <span class="text-xs font-normal text-slate-500 ml-1">(212 m² @ Rp 5.000.000/m²)</span>
-            </p>
+            <p class="text-lg font-bold text-slate-800">Target: <span class="text-emerald-700">Rp 1.060.000.000</span> <span class="text-xs font-normal text-slate-500 ml-1">(212 m² @ Rp 5.000.000/m²)</span></p>
           </div>
-          <div class="text-left sm:text-right">
-            <span class="text-2xl font-extrabold text-emerald-700" id="progressPercent">0%</span>
-            <p class="text-xs text-slate-500">Terkumpul dari target</p>
-          </div>
+          <div class="sm:text-right"><span class="text-2xl font-extrabold text-emerald-700" id="progressPercent">0%</span><p class="text-xs text-slate-500">Terkumpul dari target</p></div>
         </div>
-        <div class="w-full bg-slate-200 rounded-full h-4 overflow-hidden">
-          <div id="progressBar" class="emerald-gradient h-4 rounded-full transition-all duration-700" style="width: 1%;"></div>
-        </div>
+        <div class="w-full bg-slate-200 rounded-full h-4 overflow-hidden"><div id="progressBar" class="emerald-gradient h-4 rounded-full" style="width: 1%;"></div></div>
         <div class="mt-2 flex flex-wrap justify-between gap-2 text-xs text-slate-500">
           <span>Terakhir diperbarui: <strong id="lastUpdated">-</strong></span>
           <span>Kekurangan: <strong class="text-rose-600" id="kekuranganTop">Rp 0</strong></span>
@@ -150,26 +83,10 @@
       </section>
 
       <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white rounded-2xl p-5 shadow-sm border-l-4 border-emerald-600">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Penerimaan</p>
-          <p class="text-2xl font-extrabold text-emerald-700 mt-2" id="cardPenerimaan">Rp 0</p>
-          <p class="text-xs text-slate-500 mt-1" id="cardJumlahDonatur">0 transaksi donasi</p>
-        </div>
-        <div class="bg-white rounded-2xl p-5 shadow-sm border-l-4 border-rose-500">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Pengeluaran</p>
-          <p class="text-2xl font-extrabold text-rose-600 mt-2" id="cardPengeluaran">Rp 0</p>
-          <p class="text-xs text-slate-500 mt-1" id="cardJumlahKeluar">0 item realisasi</p>
-        </div>
-        <div class="bg-white rounded-2xl p-5 shadow-sm border-l-4 border-teal-600">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Saldo Saat Ini</p>
-          <p class="text-2xl font-extrabold text-teal-700 mt-2" id="cardSaldo">Rp 0</p>
-          <p class="text-xs text-slate-500 mt-1">Penerimaan dikurangi pengeluaran</p>
-        </div>
-        <div class="bg-white rounded-2xl p-5 shadow-sm border-l-4 border-amber-500">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Setoran ke Bank</p>
-          <p class="text-2xl font-extrabold text-amber-600 mt-2" id="cardSetoran">Rp 0</p>
-          <p class="text-xs text-slate-500 mt-1" id="cardJumlahSetor">0 kali penyetoran</p>
-        </div>
+        <div class="bg-white rounded-2xl p-5 shadow-sm border-l-4 border-emerald-600"><p class="text-xs font-semibold uppercase text-slate-500">Total Penerimaan</p><p class="text-2xl font-extrabold text-emerald-700 mt-2" id="cardPenerimaan">Rp 0</p><p class="text-xs text-slate-500 mt-1" id="cardJumlahDonatur">0 transaksi donasi</p></div>
+        <div class="bg-white rounded-2xl p-5 shadow-sm border-l-4 border-rose-500"><p class="text-xs font-semibold uppercase text-slate-500">Total Pengeluaran</p><p class="text-2xl font-extrabold text-rose-600 mt-2" id="cardPengeluaran">Rp 0</p><p class="text-xs text-slate-500 mt-1" id="cardJumlahKeluar">0 item realisasi</p></div>
+        <div class="bg-white rounded-2xl p-5 shadow-sm border-l-4 border-teal-600"><p class="text-xs font-semibold uppercase text-slate-500">Total Saldo Saat Ini</p><p class="text-2xl font-extrabold text-teal-700 mt-2" id="cardSaldo">Rp 0</p><p class="text-xs text-slate-500 mt-1">Penerimaan dikurangi pengeluaran</p></div>
+        <div class="bg-white rounded-2xl p-5 shadow-sm border-l-4 border-amber-500"><p class="text-xs font-semibold uppercase text-slate-500">Total Setoran ke Bank</p><p class="text-2xl font-extrabold text-amber-600 mt-2" id="cardSetoran">Rp 0</p><p class="text-xs text-slate-500 mt-1" id="cardJumlahSetor">0 kali penyetoran</p></div>
       </section>
 
       <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -177,145 +94,62 @@
           <h2 class="text-base font-bold text-slate-800 mb-4">Posisi Saldo per Rekening / Kanal</h2>
           <div class="overflow-x-auto">
             <table class="w-full text-sm text-left">
-              <thead>
-                <tr class="bg-emerald-50 text-emerald-900 border-b border-emerald-100">
-                  <th class="py-3 px-3 rounded-tl-lg">Rekening / Kanal</th>
-                  <th class="py-3 px-3 text-right">Donasi Masuk</th>
-                  <th class="py-3 px-3 text-right">Mutasi Setoran</th>
-                  <th class="py-3 px-3 text-right">Pengeluaran</th>
-                  <th class="py-3 px-3 text-right rounded-tr-lg">Saldo Akhir</th>
-                </tr>
-              </thead>
+              <thead><tr class="bg-emerald-50 text-emerald-900 border-b border-emerald-100"><th class="py-3 px-3">Rekening / Kanal</th><th class="py-3 px-3 text-right">Donasi Masuk</th><th class="py-3 px-3 text-right">Mutasi Setoran</th><th class="py-3 px-3 text-right">Pengeluaran</th><th class="py-3 px-3 text-right">Saldo Akhir</th></tr></thead>
               <tbody id="tableSaldoBody" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
         </div>
-
         <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 flex flex-col">
           <h2 class="text-base font-bold text-slate-800 mb-2">Distribusi Saldo Saat Ini</h2>
-          <div class="relative flex-1 min-h-[220px]">
-            <canvas id="saldoChart"></canvas>
-          </div>
+          <div class="relative flex-1 min-h-[220px]"><canvas id="saldoChart"></canvas></div>
         </div>
       </section>
 
       <section class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
         <div class="flex flex-wrap items-center justify-between gap-3 px-5 pt-4 border-b border-slate-200">
           <div class="flex gap-1 overflow-x-auto">
-            <button type="button" onclick="switchTab('penerimaan')" id="tabBtn-penerimaan" class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-emerald-600 text-emerald-700 whitespace-nowrap">
-              Penerimaan Dana
-            </button>
-            <button type="button" onclick="switchTab('setoran')" id="tabBtn-setoran" class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap">
-              Setoran Tunai ke Bank
-            </button>
-            <button type="button" onclick="switchTab('pengeluaran')" id="tabBtn-pengeluaran" class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap">
-              Pengeluaran Dana
-            </button>
+            <button type="button" onclick="switchTab('penerimaan')" id="tabBtn-penerimaan" class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-emerald-600 text-emerald-700 whitespace-nowrap">Penerimaan Dana</button>
+            <button type="button" onclick="switchTab('setoran')" id="tabBtn-setoran" class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 whitespace-nowrap">Setoran Tunai ke Bank</button>
+            <button type="button" onclick="switchTab('pengeluaran')" id="tabBtn-pengeluaran" class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 whitespace-nowrap">Pengeluaran Dana</button>
           </div>
           <div class="pb-3 sm:pb-2 w-full sm:w-64">
-            <input type="text" id="searchInput" oninput="renderActiveTab()" placeholder="Cari nama, kategori, keterangan..."
-              class="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <input type="text" id="searchInput" oninput="renderActiveTab()" placeholder="Cari nama, kategori, keterangan..." class="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300">
           </div>
         </div>
-
         <div class="p-5">
-          <div id="tabContent-penerimaan" class="tab-content overflow-x-auto">
-            <table class="w-full text-sm text-left">
-              <thead>
-                <tr class="bg-slate-50 text-slate-600 border-b">
-                  <th class="py-3 px-3">No</th><th class="py-3 px-3">Tanggal</th><th class="py-3 px-3">Nama Donatur / Sumber</th>
-                  <th class="py-3 px-3">Kategori</th><th class="py-3 px-3">Rekening / Kanal</th><th class="py-3 px-3">Keterangan</th>
-                  <th class="py-3 px-3 text-right">Jumlah (Rp)</th>
-                </tr>
-              </thead>
-              <tbody id="tbodyPenerimaan" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-
-          <div id="tabContent-setoran" class="tab-content hidden overflow-x-auto">
-            <table class="w-full text-sm text-left">
-              <thead>
-                <tr class="bg-slate-50 text-slate-600 border-b">
-                  <th class="py-3 px-3">No</th><th class="py-3 px-3">Tanggal Setor</th><th class="py-3 px-3">Dari Kanal</th>
-                  <th class="py-3 px-3">Tujuan Rekening</th><th class="py-3 px-3">Keterangan</th><th class="py-3 px-3">No. Referensi</th>
-                  <th class="py-3 px-3 text-right">Jumlah Setoran (Rp)</th>
-                </tr>
-              </thead>
-              <tbody id="tbodySetoran" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-
-          <div id="tabContent-pengeluaran" class="tab-content hidden overflow-x-auto">
-            <table class="w-full text-sm text-left">
-              <thead>
-                <tr class="bg-slate-50 text-slate-600 border-b">
-                  <th class="py-3 px-3">No</th><th class="py-3 px-3">Tanggal</th><th class="py-3 px-3">Kategori</th>
-                  <th class="py-3 px-3">Sumber</th><th class="py-3 px-3">Uraian</th><th class="py-3 px-3">Volume</th>
-                  <th class="py-3 px-3 text-right">Harga Satuan</th><th class="py-3 px-3 text-right">Total Biaya (Rp)</th>
-                </tr>
-              </thead>
-              <tbody id="tbodyPengeluaran" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
+          <div id="tabContent-penerimaan" class="tab-content overflow-x-auto"><table class="w-full text-sm text-left"><thead><tr class="bg-slate-50 text-slate-600 border-b"><th class="py-3 px-3">No</th><th class="py-3 px-3">Tanggal</th><th class="py-3 px-3">Nama Donatur / Sumber</th><th class="py-3 px-3">Kategori</th><th class="py-3 px-3">Rekening / Kanal</th><th class="py-3 px-3">Keterangan</th><th class="py-3 px-3 text-right">Jumlah (Rp)</th></tr></thead><tbody id="tbodyPenerimaan" class="divide-y divide-slate-100"></tbody></table></div>
+          <div id="tabContent-setoran" class="tab-content hidden overflow-x-auto"><table class="w-full text-sm text-left"><thead><tr class="bg-slate-50 text-slate-600 border-b"><th class="py-3 px-3">No</th><th class="py-3 px-3">Tanggal Setor</th><th class="py-3 px-3">Dari Kanal</th><th class="py-3 px-3">Tujuan Rekening</th><th class="py-3 px-3">Keterangan</th><th class="py-3 px-3">No. Referensi</th><th class="py-3 px-3 text-right">Jumlah Setoran (Rp)</th></tr></thead><tbody id="tbodySetoran" class="divide-y divide-slate-100"></tbody></table></div>
+          <div id="tabContent-pengeluaran" class="tab-content hidden overflow-x-auto"><table class="w-full text-sm text-left"><thead><tr class="bg-slate-50 text-slate-600 border-b"><th class="py-3 px-3">No</th><th class="py-3 px-3">Tanggal</th><th class="py-3 px-3">Kategori</th><th class="py-3 px-3">Sumber</th><th class="py-3 px-3">Uraian</th><th class="py-3 px-3">Volume</th><th class="py-3 px-3 text-right">Harga Satuan</th><th class="py-3 px-3 text-right">Total Biaya (Rp)</th></tr></thead><tbody id="tbodyPengeluaran" class="divide-y divide-slate-100"></tbody></table></div>
         </div>
       </section>
     </main>
   </div>
 
-  <!-- ==================== VIEW CETAK LAPORAN ==================== -->
   <div id="reportView" class="hidden py-5 px-3">
     <div class="no-print max-w-[920px] mx-auto mb-3 flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-300 rounded-lg px-4 py-2.5">
       <div class="text-xs font-bold text-emerald-800" id="reportStatusText">Sumber: Memuat...</div>
       <div class="flex gap-2">
-        <button type="button" id="btnBackDash" class="px-3 py-1.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-900 text-xs font-bold">
-          Kembali ke Dashboard
-        </button>
-        <button type="button" id="btnReloadReport" class="px-3 py-1.5 rounded bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-bold">
-          Muat Ulang
-        </button>
-        <button type="button" id="btnPrintNow" class="px-4 py-1.5 rounded bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">
-          Cetak / Simpan PDF
-        </button>
+        <button type="button" id="btnBackDash" class="px-3 py-1.5 rounded bg-slate-200 text-slate-900 text-xs font-bold">Kembali ke Dashboard</button>
+        <button type="button" id="btnReloadReport" class="px-3 py-1.5 rounded bg-amber-100 text-amber-950 text-xs font-bold">Muat Ulang</button>
+        <button type="button" id="btnPrintNow" class="px-4 py-1.5 rounded bg-emerald-700 text-white text-xs font-bold">Cetak / Simpan PDF</button>
       </div>
     </div>
-
     <div class="report-sheet">
       <div class="report-kop">
         <h1>LAPORAN DANA PEMBANGUNAN GEDUNG DAKWAH BAITUL ALAA</h1>
         <p>DK Tegalmulyo RT 001 RW 005 Desa Polan, Kec. Polanharjo, Kab. Klaten | BRI: 6744-01-027833-53-3 | BSI: 7199 4875 79</p>
         <p id="reportMetaTanggal">Tanggal Cetak: -</p>
       </div>
-
       <div class="report-h2">1. Ringkasan Keuangan</div>
-      <table class="report-table">
-        <thead><tr><th style="width:34%;">Indikator</th><th class="num" style="width:24%;">Nilai (Rp)</th><th>Keterangan</th></tr></thead>
-        <tbody id="repRingkasan"></tbody>
-      </table>
-
+      <table class="report-table"><thead><tr><th style="width:34%;">Indikator</th><th class="num" style="width:24%;">Nilai (Rp)</th><th>Keterangan</th></tr></thead><tbody id="repRingkasan"></tbody></table>
       <div class="report-h2">2. Posisi Saldo per Rekening / Kanal</div>
-      <table class="report-table">
-        <thead><tr><th>Rekening / Kanal</th><th class="num">Donasi Masuk</th><th class="num">Mutasi Setoran</th><th class="num">Pengeluaran</th><th class="num">Saldo Akhir</th></tr></thead>
-        <tbody id="repKanal"></tbody>
-      </table>
-
+      <table class="report-table"><thead><tr><th>Rekening / Kanal</th><th class="num">Donasi Masuk</th><th class="num">Mutasi Setoran</th><th class="num">Pengeluaran</th><th class="num">Saldo Akhir</th></tr></thead><tbody id="repKanal"></tbody></table>
       <div class="report-h2">3. Penerimaan Dana</div>
-      <table class="report-table">
-        <thead><tr><th style="width:40px;">No</th><th style="width:85px;">Tanggal</th><th>Nama Donatur / Sumber</th><th>Kategori</th><th>Kanal</th><th>Keterangan</th><th class="num">Jumlah (Rp)</th></tr></thead>
-        <tbody id="repPenerimaan"></tbody>
-      </table>
-
+      <table class="report-table"><thead><tr><th style="width:40px;">No</th><th style="width:85px;">Tanggal</th><th>Nama Donatur / Sumber</th><th>Kategori</th><th>Kanal</th><th>Keterangan</th><th class="num">Jumlah (Rp)</th></tr></thead><tbody id="repPenerimaan"></tbody></table>
       <div class="report-h2">4. Setoran Tunai ke Bank</div>
-      <table class="report-table">
-        <thead><tr><th style="width:40px;">No</th><th style="width:85px;">Tanggal</th><th>Dari</th><th>Tujuan Rekening</th><th>Keterangan</th><th>No. Ref</th><th class="num">Jumlah (Rp)</th></tr></thead>
-        <tbody id="repSetoran"></tbody>
-      </table>
-
+      <table class="report-table"><thead><tr><th style="width:40px;">No</th><th style="width:85px;">Tanggal</th><th>Dari</th><th>Tujuan Rekening</th><th>Keterangan</th><th>No. Ref</th><th class="num">Jumlah (Rp)</th></tr></thead><tbody id="repSetoran"></tbody></table>
       <div class="report-h2">5. Pengeluaran Dana</div>
-      <table class="report-table">
-        <thead><tr><th style="width:40px;">No</th><th style="width:85px;">Tanggal</th><th>Kategori</th><th>Sumber</th><th>Uraian Pekerjaan / Material</th><th>Volume</th><th class="num">Harga Satuan</th><th class="num">Total (Rp)</th></tr></thead>
-        <tbody id="repPengeluaran"></tbody>
-      </table>
-
+      <table class="report-table"><thead><tr><th style="width:40px;">No</th><th style="width:85px;">Tanggal</th><th>Kategori</th><th>Sumber</th><th>Uraian Pekerjaan / Material</th><th>Volume</th><th class="num">Harga Satuan</th><th class="num">Total (Rp)</th></tr></thead><tbody id="repPengeluaran"></tbody></table>
       <div class="report-ttd">
         <div><div>Mengetahui, Ketua Panitia</div><div class="space"></div><div class="nama">H. Hartoyo</div></div>
         <div><div>Bendahara</div><div class="space"></div><div class="nama">Muh. Zainudin</div></div>
@@ -342,15 +176,15 @@
     ];
     const FALLBACK_PENGELUARAN = [];
 
-    let dataPenerimaan = [...FALLBACK_PENERIMAAN];
-    let dataSetoran = [...FALLBACK_SETORAN];
-    let dataPengeluaran = [...FALLBACK_PENGELUARAN];
+    let dataPenerimaan = FALLBACK_PENERIMAAN.slice();
+    let dataSetoran = FALLBACK_SETORAN.slice();
+    let dataPengeluaran = FALLBACK_PENGELUARAN.slice();
     let isLiveData = false;
     let activeTab = 'penerimaan';
     let saldoChartInstance = null;
 
     const rp = (n) => 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
-    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&':'&','<':'<','>':'>','"':'"',"'":''' }[m]));
+    const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
     function parseNominal(val) {
       if (typeof val === 'number') return val;
@@ -388,13 +222,11 @@
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 7000);
       try {
-        const sep = url.includes('?') ? '&' : '?';
-        const res = await fetch(`${url}${sep}_t=${Date.now()}`, { signal: ctrl.signal, cache: 'no-store' });
+        const sep = url.indexOf('?') >= 0 ? '&' : '?';
+        const res = await fetch(url + sep + '_t=' + Date.now(), { signal: ctrl.signal, cache: 'no-store' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return parseCSV(await res.text());
-      } finally {
-        clearTimeout(timer);
-      }
+      } finally { clearTimeout(timer); }
     }
 
     function extractAfterHeader(rows, keyword) {
@@ -406,44 +238,23 @@
       const dot = document.getElementById('syncDot');
       const text = document.getElementById('syncText');
       document.getElementById('localNotice').classList.toggle('hidden', window.location.protocol !== 'file:');
-
       dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-300 animate-pulse';
       text.textContent = 'Menyinkronkan Google Sheets...';
       document.getElementById('reportStatusText').textContent = 'Sumber: Menyinkronkan CSV...';
 
       try {
-        const [rawP, rawS, rawK] = await Promise.all([
-          fetchRows(CSV_PENERIMAAN),
-          fetchRows(CSV_SETORAN),
-          fetchRows(CSV_PENGELUARAN)
-        ]);
-
-        const p = extractAfterHeader(rawP, 'donatur').map((r) => ({
-          tanggal: r[1] || '', nama: r[2] || '', kategori: r[3] || '',
-          kanal: r[4] || '', keterangan: r[5] || '', jumlah: parseNominal(r[6])
-        })).filter((d) => d.nama && d.jumlah > 0);
-
-        const s = extractAfterHeader(rawS, 'tujuan').map((r) => ({
-          tanggal: r[1] || '', dari: r[2] || '', tujuan: r[3] || '',
-          keterangan: r[4] || '', ref: r[5] || '', jumlah: parseNominal(r[6])
-        })).filter((d) => d.tujuan && d.jumlah > 0);
-
-        const k = extractAfterHeader(rawK, 'uraian').map((r) => ({
-          tanggal: r[1] || '', kategori: r[2] || '', sumber: r[3] || '',
-          uraian: r[4] || '', volume: r[5] || '', harga: parseNominal(r[6]), total: parseNominal(r[7])
-        })).filter((d) => d.uraian && d.total > 0);
-
-        if (p.length || s.length || k.length) {
-          dataPenerimaan = p; dataSetoran = s; dataPengeluaran = k; isLiveData = true;
-        } else {
-          throw new Error('Data kosong');
-        }
+        const [rawP, rawS, rawK] = await Promise.all([fetchRows(CSV_PENERIMAAN), fetchRows(CSV_SETORAN), fetchRows(CSV_PENGELUARAN)]);
+        const p = extractAfterHeader(rawP, 'donatur').map((r) => ({ tanggal: r[1]||'', nama: r[2]||'', kategori: r[3]||'', kanal: r[4]||'', keterangan: r[5]||'', jumlah: parseNominal(r[6]) })).filter((d) => d.nama && d.jumlah > 0);
+        const s = extractAfterHeader(rawS, 'tujuan').map((r) => ({ tanggal: r[1]||'', dari: r[2]||'', tujuan: r[3]||'', keterangan: r[4]||'', ref: r[5]||'', jumlah: parseNominal(r[6]) })).filter((d) => d.tujuan && d.jumlah > 0);
+        const k = extractAfterHeader(rawK, 'uraian').map((r) => ({ tanggal: r[1]||'', kategori: r[2]||'', sumber: r[3]||'', uraian: r[4]||'', volume: r[5]||'', harga: parseNominal(r[6]), total: parseNominal(r[7]) })).filter((d) => d.uraian && d.total > 0);
+        if (p.length || s.length || k.length) { dataPenerimaan = p; dataSetoran = s; dataPengeluaran = k; isLiveData = true; }
+        else throw new Error('Kosong');
         dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-300';
         text.textContent = 'Terhubung Live';
       } catch (_) {
-        dataPenerimaan = [...FALLBACK_PENERIMAAN];
-        dataSetoran = [...FALLBACK_SETORAN];
-        dataPengeluaran = [...FALLBACK_PENGELUARAN];
+        dataPenerimaan = FALLBACK_PENERIMAAN.slice();
+        dataSetoran = FALLBACK_SETORAN.slice();
+        dataPengeluaran = FALLBACK_PENGELUARAN.slice();
         isLiveData = false;
         dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-400';
         text.textContent = 'Mode Offline (Data Cadangan)';
@@ -475,12 +286,12 @@
       const pct = Math.min(100, (totalMasuk / TARGET_ANGGARAN) * 100);
 
       document.getElementById('cardPenerimaan').textContent = rp(totalMasuk);
-      document.getElementById('cardJumlahDonatur').textContent = `${dataPenerimaan.length} transaksi donasi`;
+      document.getElementById('cardJumlahDonatur').textContent = dataPenerimaan.length + ' transaksi donasi';
       document.getElementById('cardPengeluaran').textContent = rp(totalKeluar);
-      document.getElementById('cardJumlahKeluar').textContent = `${dataPengeluaran.length} item realisasi`;
+      document.getElementById('cardJumlahKeluar').textContent = dataPengeluaran.length + ' item realisasi';
       document.getElementById('cardSaldo').textContent = rp(saldo);
       document.getElementById('cardSetoran').textContent = rp(totalSetor);
-      document.getElementById('cardJumlahSetor').textContent = `${dataSetoran.length} kali penyetoran`;
+      document.getElementById('cardJumlahSetor').textContent = dataSetoran.length + ' kali penyetoran';
       document.getElementById('kekuranganTop').textContent = rp(kurang);
       document.getElementById('progressPercent').textContent = pct.toFixed(2) + '%';
       document.getElementById('progressBar').style.width = Math.max(1, pct) + '%';
@@ -491,19 +302,16 @@
       Object.values(kanal).forEach((k) => {
         const akhir = k.masuk + k.mutasi - k.keluar;
         chartVals.push(Math.max(0, akhir));
-        rows += `<tr class="hover:bg-slate-50"><td class="py-3 px-3 font-medium">${k.label}</td><td class="py-3 px-3 text-right">${rp(k.masuk)}</td><td class="py-3 px-3 text-right">${rp(k.mutasi)}</td><td class="py-3 px-3 text-right text-rose-600">${rp(k.keluar)}</td><td class="py-3 px-3 text-right font-bold">${rp(akhir)}</td></tr>`;
+        rows += '<tr><td class="py-3 px-3 font-medium">' + k.label + '</td><td class="py-3 px-3 text-right">' + rp(k.masuk) + '</td><td class="py-3 px-3 text-right">' + rp(k.mutasi) + '</td><td class="py-3 px-3 text-right text-rose-600">' + rp(k.keluar) + '</td><td class="py-3 px-3 text-right font-bold">' + rp(akhir) + '</td></tr>';
       });
-      rows += `<tr class="bg-emerald-50 font-bold text-emerald-950 border-t-2 border-emerald-200"><td class="py-3 px-3">Total</td><td class="py-3 px-3 text-right">${rp(totalMasuk)}</td><td class="py-3 px-3 text-right">Rp 0</td><td class="py-3 px-3 text-right">${rp(totalKeluar)}</td><td class="py-3 px-3 text-right">${rp(saldo)}</td></tr>`;
+      rows += '<tr class="bg-emerald-50 font-bold text-emerald-950"><td class="py-3 px-3">Total</td><td class="py-3 px-3 text-right">' + rp(totalMasuk) + '</td><td class="py-3 px-3 text-right">Rp 0</td><td class="py-3 px-3 text-right">' + rp(totalKeluar) + '</td><td class="py-3 px-3 text-right">' + rp(saldo) + '</td></tr>';
       document.getElementById('tableSaldoBody').innerHTML = rows;
 
-      const ctx = document.getElementById('saldoChart').getContext('2d');
-      if (saldoChartInstance) saldoChartInstance.destroy();
-      saldoChartInstance = new Chart(ctx, {
-        type: 'doughnut',
-        data: { labels: ['BRI', 'BSI', 'Kas Tunai'], datasets: [{ data: chartVals, backgroundColor: ['#047857', '#0d9488', '#f59e0b'], borderWidth: 2, borderColor: '#fff' }] },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
-      });
-
+      if (window.Chart) {
+        const ctx = document.getElementById('saldoChart').getContext('2d');
+        if (saldoChartInstance) saldoChartInstance.destroy();
+        saldoChartInstance = new Chart(ctx, { type: 'doughnut', data: { labels: ['BRI', 'BSI', 'Kas Tunai'], datasets: [{ data: chartVals, backgroundColor: ['#047857', '#0d9488', '#f59e0b'], borderWidth: 2, borderColor: '#fff' }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } } });
+      }
       renderActiveTab();
     }
 
@@ -511,8 +319,8 @@
       activeTab = tab;
       document.querySelectorAll('.tab-content').forEach((el) => el.classList.add('hidden'));
       document.querySelectorAll('.tab-btn').forEach((b) => { b.classList.remove('border-emerald-600', 'text-emerald-700'); b.classList.add('border-transparent', 'text-slate-500'); });
-      document.getElementById(`tabContent-${tab}`).classList.remove('hidden');
-      const btn = document.getElementById(`tabBtn-${tab}`);
+      document.getElementById('tabContent-' + tab).classList.remove('hidden');
+      const btn = document.getElementById('tabBtn-' + tab);
       btn.classList.add('border-emerald-600', 'text-emerald-700');
       btn.classList.remove('border-transparent', 'text-slate-500');
       renderActiveTab();
@@ -521,90 +329,48 @@
     function renderActiveTab() {
       const q = (document.getElementById('searchInput').value || '').toLowerCase();
       if (activeTab === 'penerimaan') {
-        const list = dataPenerimaan.filter((d) => `${d.nama} ${d.kategori} ${d.kanal} ${d.keterangan} ${d.tanggal}`.toLowerCase().includes(q));
-        document.getElementById('tbodyPenerimaan').innerHTML = list.length
-          ? list.map((d, i) => `<tr><td class="py-3 px-3">${i+1}</td><td class="py-3 px-3">${esc(d.tanggal)}</td><td class="py-3 px-3 font-medium">${esc(d.nama)}</td><td class="py-3 px-3">${esc(d.kategori)}</td><td class="py-3 px-3">${esc(d.kanal)}</td><td class="py-3 px-3 text-slate-500">${esc(d.keterangan)}</td><td class="py-3 px-3 text-right font-semibold text-emerald-700">${rp(d.jumlah)}</td></tr>`).join('')
-          : `<tr><td colspan="7" class="py-8 text-center text-slate-400">Tidak ada data</td></tr>`;
+        const list = dataPenerimaan.filter((d) => (d.nama + ' ' + d.kategori + ' ' + d.kanal + ' ' + d.keterangan + ' ' + d.tanggal).toLowerCase().includes(q));
+        document.getElementById('tbodyPenerimaan').innerHTML = list.length ? list.map((d, i) => '<tr><td class="py-3 px-3">' + (i+1) + '</td><td class="py-3 px-3">' + esc(d.tanggal) + '</td><td class="py-3 px-3 font-medium">' + esc(d.nama) + '</td><td class="py-3 px-3">' + esc(d.kategori) + '</td><td class="py-3 px-3">' + esc(d.kanal) + '</td><td class="py-3 px-3 text-slate-500">' + esc(d.keterangan) + '</td><td class="py-3 px-3 text-right font-semibold text-emerald-700">' + rp(d.jumlah) + '</td></tr>').join('') : '<tr><td colspan="7" class="py-8 text-center text-slate-400">Tidak ada data</td></tr>';
       } else if (activeTab === 'setoran') {
-        const list = dataSetoran.filter((d) => `${d.dari} ${d.tujuan} ${d.keterangan} ${d.ref} ${d.tanggal}`.toLowerCase().includes(q));
-        document.getElementById('tbodySetoran').innerHTML = list.length
-          ? list.map((d, i) => `<tr><td class="py-3 px-3">${i+1}</td><td class="py-3 px-3">${esc(d.tanggal)}</td><td class="py-3 px-3">${esc(d.dari)}</td><td class="py-3 px-3 font-medium">${esc(d.tujuan)}</td><td class="py-3 px-3 text-slate-500">${esc(d.keterangan)}</td><td class="py-3 px-3 font-mono text-xs">${esc(d.ref)}</td><td class="py-3 px-3 text-right font-semibold text-amber-700">${rp(d.jumlah)}</td></tr>`).join('')
-          : `<tr><td colspan="7" class="py-8 text-center text-slate-400">Tidak ada data</td></tr>`;
+        const list = dataSetoran.filter((d) => (d.dari + ' ' + d.tujuan + ' ' + d.keterangan + ' ' + d.ref + ' ' + d.tanggal).toLowerCase().includes(q));
+        document.getElementById('tbodySetoran').innerHTML = list.length ? list.map((d, i) => '<tr><td class="py-3 px-3">' + (i+1) + '</td><td class="py-3 px-3">' + esc(d.tanggal) + '</td><td class="py-3 px-3">' + esc(d.dari) + '</td><td class="py-3 px-3 font-medium">' + esc(d.tujuan) + '</td><td class="py-3 px-3 text-slate-500">' + esc(d.keterangan) + '</td><td class="py-3 px-3 font-mono text-xs">' + esc(d.ref) + '</td><td class="py-3 px-3 text-right font-semibold text-amber-700">' + rp(d.jumlah) + '</td></tr>').join('') : '<tr><td colspan="7" class="py-8 text-center text-slate-400">Tidak ada data</td></tr>';
       } else {
-        const list = dataPengeluaran.filter((d) => `${d.kategori} ${d.sumber} ${d.uraian} ${d.tanggal}`.toLowerCase().includes(q));
-        document.getElementById('tbodyPengeluaran').innerHTML = list.length
-          ? list.map((d, i) => `<tr><td class="py-3 px-3">${i+1}</td><td class="py-3 px-3">${esc(d.tanggal)}</td><td class="py-3 px-3">${esc(d.kategori)}</td><td class="py-3 px-3">${esc(d.sumber)}</td><td class="py-3 px-3 font-medium">${esc(d.uraian)}</td><td class="py-3 px-3">${esc(d.volume)}</td><td class="py-3 px-3 text-right">${rp(d.harga)}</td><td class="py-3 px-3 text-right font-semibold text-rose-600">${rp(d.total)}</td></tr>`).join('')
-          : `<tr><td colspan="8" class="py-8 text-center text-slate-400">Belum ada realisasi pengeluaran</td></tr>`;
+        const list = dataPengeluaran.filter((d) => (d.kategori + ' ' + d.sumber + ' ' + d.uraian + ' ' + d.tanggal).toLowerCase().includes(q));
+        document.getElementById('tbodyPengeluaran').innerHTML = list.length ? list.map((d, i) => '<tr><td class="py-3 px-3">' + (i+1) + '</td><td class="py-3 px-3">' + esc(d.tanggal) + '</td><td class="py-3 px-3">' + esc(d.kategori) + '</td><td class="py-3 px-3">' + esc(d.sumber) + '</td><td class="py-3 px-3 font-medium">' + esc(d.uraian) + '</td><td class="py-3 px-3">' + esc(d.volume) + '</td><td class="py-3 px-3 text-right">' + rp(d.harga) + '</td><td class="py-3 px-3 text-right font-semibold text-rose-600">' + rp(d.total) + '</td></tr>').join('') : '<tr><td colspan="8" class="py-8 text-center text-slate-400">Belum ada realisasi pengeluaran</td></tr>';
       }
     }
 
     function renderReportView() {
       document.getElementById('reportStatusText').textContent = isLiveData ? 'Sumber: Live Google Sheets' : 'Sumber: Data Cadangan (Offline)';
       document.getElementById('reportMetaTanggal').textContent = 'Tanggal Cetak: ' + new Date().toLocaleString('id-ID');
-
       const totalMasuk = dataPenerimaan.reduce((a, b) => a + b.jumlah, 0);
       const totalSetor = dataSetoran.reduce((a, b) => a + b.jumlah, 0);
       const totalKeluar = dataPengeluaran.reduce((a, b) => a + b.total, 0);
       const saldo = totalMasuk - totalKeluar;
       const kurang = Math.max(0, TARGET_ANGGARAN - totalMasuk);
 
-      document.getElementById('repRingkasan').innerHTML = `
-        <tr><td>Target Anggaran</td><td class="num">${rp(TARGET_ANGGARAN)}</td><td>212 m² @ Rp 5.000.000/m²</td></tr>
-        <tr><td>Total Penerimaan</td><td class="num">${rp(totalMasuk)}</td><td>${dataPenerimaan.length} transaksi donasi</td></tr>
-        <tr><td>Total Pengeluaran</td><td class="num">${rp(totalKeluar)}</td><td>${dataPengeluaran.length} item realisasi</td></tr>
-        <tr><td>Total Saldo Kas Saat Ini</td><td class="num">${rp(saldo)}</td><td>Penerimaan dikurangi pengeluaran</td></tr>
-        <tr><td>Kekurangan Dana</td><td class="num">${rp(kurang)}</td><td>Sisa terhadap target anggaran</td></tr>
-      `;
+      document.getElementById('repRingkasan').innerHTML = '<tr><td>Target Anggaran</td><td class="num">' + rp(TARGET_ANGGARAN) + '</td><td>212 m² @ Rp 5.000.000/m²</td></tr><tr><td>Total Penerimaan</td><td class="num">' + rp(totalMasuk) + '</td><td>' + dataPenerimaan.length + ' transaksi donasi</td></tr><tr><td>Total Pengeluaran</td><td class="num">' + rp(totalKeluar) + '</td><td>' + dataPengeluaran.length + ' item realisasi</td></tr><tr><td>Total Saldo Kas Saat Ini</td><td class="num">' + rp(saldo) + '</td><td>Penerimaan dikurangi pengeluaran</td></tr><tr><td>Kekurangan Dana</td><td class="num">' + rp(kurang) + '</td><td>Sisa terhadap target anggaran</td></tr>';
 
       const kanal = computeKanal();
       let kanalRows = '';
-      Object.values(kanal).forEach((k) => {
-        const akhir = k.masuk + k.mutasi - k.keluar;
-        kanalRows += `<tr><td>${k.label}</td><td class="num">${rp(k.masuk)}</td><td class="num">${rp(k.mutasi)}</td><td class="num">${rp(k.keluar)}</td><td class="num">${rp(akhir)}</td></tr>`;
-      });
-      kanalRows += `<tr class="total-row"><td>Total</td><td class="num">${rp(totalMasuk)}</td><td class="num">Rp 0</td><td class="num">${rp(totalKeluar)}</td><td class="num">${rp(saldo)}</td></tr>`;
+      Object.values(kanal).forEach((k) => { kanalRows += '<tr><td>' + k.label + '</td><td class="num">' + rp(k.masuk) + '</td><td class="num">' + rp(k.mutasi) + '</td><td class="num">' + rp(k.keluar) + '</td><td class="num">' + rp(k.masuk + k.mutasi - k.keluar) + '</td></tr>'; });
+      kanalRows += '<tr class="total-row"><td>Total</td><td class="num">' + rp(totalMasuk) + '</td><td class="num">Rp 0</td><td class="num">' + rp(totalKeluar) + '</td><td class="num">' + rp(saldo) + '</td></tr>';
       document.getElementById('repKanal').innerHTML = kanalRows;
 
-      document.getElementById('repPenerimaan').innerHTML = dataPenerimaan.length
-        ? dataPenerimaan.map((d, i) => `<tr><td>${i+1}</td><td>${esc(d.tanggal)}</td><td>${esc(d.nama)}</td><td>${esc(d.kategori)}</td><td>${esc(d.kanal)}</td><td>${esc(d.keterangan)}</td><td class="num">${rp(d.jumlah)}</td></tr>`).join('') + `<tr class="total-row"><td colspan="6">Total Penerimaan</td><td class="num">${rp(totalMasuk)}</td></tr>`
-        : `<tr><td colspan="7" style="text-align:center;">Tidak ada data</td></tr>`;
-
-      document.getElementById('repSetoran').innerHTML = dataSetoran.length
-        ? dataSetoran.map((d, i) => `<tr><td>${i+1}</td><td>${esc(d.tanggal)}</td><td>${esc(d.dari)}</td><td>${esc(d.tujuan)}</td><td>${esc(d.keterangan)}</td><td>${esc(d.ref)}</td><td class="num">${rp(d.jumlah)}</td></tr>`).join('') + `<tr class="total-row"><td colspan="6">Total Setoran</td><td class="num">${rp(totalSetor)}</td></tr>`
-        : `<tr><td colspan="7" style="text-align:center;">Tidak ada data</td></tr>`;
-
-      document.getElementById('repPengeluaran').innerHTML = dataPengeluaran.length
-        ? dataPengeluaran.map((d, i) => `<tr><td>${i+1}</td><td>${esc(d.tanggal)}</td><td>${esc(d.kategori)}</td><td>${esc(d.sumber)}</td><td>${esc(d.uraian)}</td><td>${esc(d.volume)}</td><td class="num">${rp(d.harga)}</td><td class="num">${rp(d.total)}</td></tr>`).join('') + `<tr class="total-row"><td colspan="7">Total Pengeluaran</td><td class="num">${rp(totalKeluar)}</td></tr>`
-        : `<tr><td colspan="8" style="text-align:center;">Belum ada realisasi pengeluaran</td></tr>`;
+      document.getElementById('repPenerimaan').innerHTML = dataPenerimaan.length ? dataPenerimaan.map((d, i) => '<tr><td>' + (i+1) + '</td><td>' + esc(d.tanggal) + '</td><td>' + esc(d.nama) + '</td><td>' + esc(d.kategori) + '</td><td>' + esc(d.kanal) + '</td><td>' + esc(d.keterangan) + '</td><td class="num">' + rp(d.jumlah) + '</td></tr>').join('') + '<tr class="total-row"><td colspan="6">Total Penerimaan</td><td class="num">' + rp(totalMasuk) + '</td></tr>' : '<tr><td colspan="7" style="text-align:center;">Tidak ada data</td></tr>';
+      document.getElementById('repSetoran').innerHTML = dataSetoran.length ? dataSetoran.map((d, i) => '<tr><td>' + (i+1) + '</td><td>' + esc(d.tanggal) + '</td><td>' + esc(d.dari) + '</td><td>' + esc(d.tujuan) + '</td><td>' + esc(d.keterangan) + '</td><td>' + esc(d.ref) + '</td><td class="num">' + rp(d.jumlah) + '</td></tr>').join('') + '<tr class="total-row"><td colspan="6">Total Setoran</td><td class="num">' + rp(totalSetor) + '</td></tr>' : '<tr><td colspan="7" style="text-align:center;">Tidak ada data</td></tr>';
+      document.getElementById('repPengeluaran').innerHTML = dataPengeluaran.length ? dataPengeluaran.map((d, i) => '<tr><td>' + (i+1) + '</td><td>' + esc(d.tanggal) + '</td><td>' + esc(d.kategori) + '</td><td>' + esc(d.sumber) + '</td><td>' + esc(d.uraian) + '</td><td>' + esc(d.volume) + '</td><td class="num">' + rp(d.harga) + '</td><td class="num">' + rp(d.total) + '</td></tr>').join('') + '<tr class="total-row"><td colspan="7">Total Pengeluaran</td><td class="num">' + rp(totalKeluar) + '</td></tr>' : '<tr><td colspan="8" style="text-align:center;">Belum ada realisasi pengeluaran</td></tr>';
     }
 
-    function openReportMode() {
-      renderReportView();
-      document.getElementById('dashboardView').classList.add('hidden');
-      document.getElementById('reportView').classList.remove('hidden');
-      window.scrollTo(0, 0);
-    }
-
-    function closeReportMode() {
-      document.getElementById('reportView').classList.add('hidden');
-      document.getElementById('dashboardView').classList.remove('hidden');
-      updateDashboard();
-    }
-
-    function copyText(text, btn) {
-      navigator.clipboard?.writeText(text).then(() => {
-        const old = btn.textContent;
-        btn.textContent = 'Disalin!';
-        setTimeout(() => { btn.textContent = old; }, 1500);
-      });
-    }
+    function openReportMode() { renderReportView(); document.getElementById('dashboardView').classList.add('hidden'); document.getElementById('reportView').classList.remove('hidden'); window.scrollTo(0, 0); }
+    function closeReportMode() { document.getElementById('reportView').classList.add('hidden'); document.getElementById('dashboardView').classList.remove('hidden'); updateDashboard(); }
+    function copyText(text, btn) { navigator.clipboard && navigator.clipboard.writeText(text).then(() => { const old = btn.textContent; btn.textContent = 'Disalin!'; setTimeout(() => { btn.textContent = old; }, 1500); }); }
 
     document.getElementById('btnReloadDash').addEventListener('click', loadAllData);
     document.getElementById('btnReloadReport').addEventListener('click', loadAllData);
     document.getElementById('btnOpenReport').addEventListener('click', openReportMode);
     document.getElementById('btnBackDash').addEventListener('click', closeReportMode);
     document.getElementById('btnPrintNow').addEventListener('click', () => window.print());
-
     loadAllData();
   </script>
 </body>
