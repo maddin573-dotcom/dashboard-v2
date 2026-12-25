@@ -86,7 +86,8 @@
       text-align: center;
       font-size: 11px;
     }
-    .ttd .space { height: 56px; }
+    .ttd .space { height: 58px; }
+    .ttd .nama { font-weight: 700; text-decoration: underline; }
 
     @media print {
       @page { size: A4 portrait; margin: 12mm; }
@@ -193,17 +194,17 @@
       <div>
         <div>Mengetahui, Ketua Panitia</div>
         <div class="space"></div>
-        <div>( ______________________ )</div>
+        <div class="nama">H. Hartoyo</div>
       </div>
       <div>
         <div>Bendahara</div>
         <div class="space"></div>
-        <div>( ______________________ )</div>
+        <div class="nama">Muh. Zainudin</div>
       </div>
       <div>
         <div>Sekretaris</div>
         <div class="space"></div>
-        <div>( ______________________ )</div>
+        <div class="nama">Ilham Triwindarnanto</div>
       </div>
     </div>
   </div>
@@ -244,16 +245,38 @@
       return 'TUNAI';
     }
 
-    function fetchCSV(url) {
-      return new Promise((resolve, reject) => {
-        Papa.parse(url + (url.includes('?') ? '&' : '?') + '_t=' + Date.now(), {
-          download: true,
-          header: false,
-          skipEmptyLines: true,
-          complete: (res) => resolve(res.data || []),
-          error: reject
-        });
-      });
+    function simpleCSVParse(text) {
+      const rows = [];
+      let row = [], cur = '', inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i], next = text[i + 1];
+        if (ch === '"' && inQuotes && next === '"') { cur += '"'; i++; }
+        else if (ch === '"') { inQuotes = !inQuotes; }
+        else if (ch === ',' && !inQuotes) { row.push(cur); cur = ''; }
+        else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+          if (ch === '\r' && next === '\n') i++;
+          row.push(cur); rows.push(row); row = []; cur = '';
+        } else { cur += ch; }
+      }
+      if (cur.length || row.length) { row.push(cur); rows.push(row); }
+      return rows.filter(r => r.some(c => String(c || '').trim() !== ''));
+    }
+
+    async function fetchCSV(url) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 8000);
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(`${url}${sep}_t=${Date.now()}`, { signal: ctrl.signal, cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const text = await res.text();
+        if (window.Papa && typeof window.Papa.parse === 'function') {
+          return window.Papa.parse(text, { header: false, skipEmptyLines: true }).data || [];
+        }
+        return simpleCSVParse(text);
+      } finally {
+        clearTimeout(timer);
+      }
     }
 
     function extractAfterHeader(rows, keyword) {
@@ -266,9 +289,10 @@
       const status = document.getElementById('statusText');
       status.textContent = 'Menyinkronkan CSV...';
 
-      let penerimaan = [];
-      let setoran = [];
-      let pengeluaran = [];
+      let penerimaan = FALLBACK_PENERIMAAN;
+      let setoran = FALLBACK_SETORAN;
+      let pengeluaran = FALLBACK_PENGELUARAN;
+      let isLive = false;
 
       try {
         const [rawP, rawS, rawK] = await Promise.all([
@@ -277,30 +301,29 @@
           fetchCSV(CSV_PENGELUARAN)
         ]);
 
-        penerimaan = extractAfterHeader(rawP, 'donatur').map(r => ({
+        const p = extractAfterHeader(rawP, 'donatur').map(r => ({
           tanggal: r[1] || '', nama: r[2] || '', kategori: r[3] || '',
           kanal: r[4] || '', keterangan: r[5] || '', jumlah: parseNominal(r[6])
         })).filter(d => d.nama && d.jumlah > 0);
 
-        setoran = extractAfterHeader(rawS, 'tujuan').map(r => ({
+        const s = extractAfterHeader(rawS, 'tujuan').map(r => ({
           tanggal: r[1] || '', dari: r[2] || '', tujuan: r[3] || '',
           keterangan: r[4] || '', ref: r[5] || '', jumlah: parseNominal(r[6])
         })).filter(d => d.tujuan && d.jumlah > 0);
 
-        pengeluaran = extractAfterHeader(rawK, 'uraian').map(r => ({
+        const k = extractAfterHeader(rawK, 'uraian').map(r => ({
           tanggal: r[1] || '', kategori: r[2] || '', sumber: r[3] || '',
           uraian: r[4] || '', volume: r[5] || '', harga: parseNominal(r[6]), total: parseNominal(r[7])
         })).filter(d => d.uraian && d.total > 0);
 
-        if (!penerimaan.length && !setoran.length && !pengeluaran.length) throw new Error('Kosong');
-        status.textContent = 'Sumber: Live Google Sheets';
-      } catch (_) {
-        penerimaan = FALLBACK_PENERIMAAN;
-        setoran = FALLBACK_SETORAN;
-        pengeluaran = FALLBACK_PENGELUARAN;
-        status.textContent = 'Sumber: Data Cadangan (Offline)';
+        if (p.length || s.length || k.length) {
+          penerimaan = p; setoran = s; pengeluaran = k; isLive = true;
+        }
+      } catch (err) {
+        console.warn('Fallback cetak:', err);
       }
 
+      status.textContent = isLive ? 'Sumber: Live Google Sheets' : 'Sumber: Data Cadangan (Offline)';
       renderReport(penerimaan, setoran, pengeluaran);
     }
 
