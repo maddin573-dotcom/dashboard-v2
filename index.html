@@ -54,11 +54,19 @@
         </div>
         <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="bg-white/10 border border-white/15 rounded-xl px-4 py-3 flex items-center justify-between">
-            <div><p class="text-[11px] uppercase tracking-wider text-emerald-200 font-semibold">Rekening BRI</p><p class="font-bold text-base sm:text-lg">6744-01-027833-53-3</p></div>
+            <div>
+              <p class="text-[11px] uppercase tracking-wider text-emerald-200 font-semibold">Rekening BRI</p>
+              <p class="font-bold text-base sm:text-lg">6744-01-027833-53-3</p>
+              <p class="text-xs text-emerald-100">a.n. Pembangunan Gedung Dakwah Baitul Alaa</p>
+            </div>
             <button type="button" onclick="copyText('674401027833533', this)" class="text-xs bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-lg font-medium">Salin</button>
           </div>
           <div class="bg-white/10 border border-white/15 rounded-xl px-4 py-3 flex items-center justify-between">
-            <div><p class="text-[11px] uppercase tracking-wider text-emerald-200 font-semibold">Rekening BSI</p><p class="font-bold text-base sm:text-lg">7199 4875 79</p></div>
+            <div>
+              <p class="text-[11px] uppercase tracking-wider text-emerald-200 font-semibold">Rekening BSI</p>
+              <p class="font-bold text-base sm:text-lg">7199 4875 79</p>
+              <p class="text-xs text-emerald-100">a.n. Masjid Baitul Alaa</p>
+            </div>
             <button type="button" onclick="copyText('7199487579', this)" class="text-xs bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-lg font-medium">Salin</button>
           </div>
         </div>
@@ -184,7 +192,7 @@
     let saldoChartInstance = null;
 
     const rp = (n) => 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
-    const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>');
 
     function parseNominal(val) {
       if (typeof val === 'number') return val;
